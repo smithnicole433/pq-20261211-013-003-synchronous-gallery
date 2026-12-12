@@ -68,6 +68,8 @@ function readApi(request, response, path, desk) {
     }
     return json(response, 200, entry);
   }
+  const air = path.match(/^\/api\/air\/([a-z]+)(\/report)?$/u);
+  if (air) return json(response, 200, air[2] ? desk.airReport(air[1]) : desk.airState(air[1]));
   const graph = path.match(/^\/api\/outline\/([a-z]+)\/(\d+)$/u);
   if (graph) {
     const info = sourceInfo(graph[1]);
@@ -103,8 +105,15 @@ export function webDesk(desk, directory) {
       const path = new URL(request.url, 'http://localhost').pathname;
       if (request.method === 'POST') {
         const action = path.match(/^\/api\/desk\/([a-z]+)\/(save|hear|issue)$/u);
-        check(action, 'missing', '没有这个办理入口', 404);
-        const result = desk.perform(action[1], action[2], request.headers['x-operation'], await object(request));
+        if (action) {
+          const result = desk.perform(action[1], action[2], request.headers['x-operation'], await object(request));
+          return json(response, result.reused ? 200 : 201, result);
+        }
+        const air = path.match(/^\/api\/air\/([a-z]+)\/(start|join)$/u);
+        check(air, 'missing', '没有这个办理入口', 404);
+        const result = air[2] === 'start'
+          ? desk.startAir(air[1], request.headers['x-operation'], await object(request))
+          : desk.joinAir(air[1], request.headers['x-operation'], await object(request));
         return json(response, result.reused ? 200 : 201, result);
       }
       check(request.method === 'GET', 'method', '该入口仅支持读取', 405);

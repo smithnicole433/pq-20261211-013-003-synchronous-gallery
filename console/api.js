@@ -27,4 +27,12 @@ export function deskRequest(scene, action, input, key) {
   }).then(response => response.json());
 }
 
+export function airRequest(scene, action, input, key = crypto.randomUUID()) {
+  return request('air/' + scene + '/' + action, {
+    headers: {'content-type': 'application/json', 'x-operation': key},
+    method: 'POST',
+    body: JSON.stringify(input),
+  }).then(response => response.json());
+}
+
 export const soundUrl = track => 'audio/' + track.id + '/' + track.generation + '.wav';

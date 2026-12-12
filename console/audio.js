@@ -105,10 +105,12 @@ export function player(plan, hooks) {
       hooks.state('正在准备声纹…', false);
       if (!audio) audio = new AudioContext({sampleRate: plan.sampleRate});
       await audio.resume();
-      file ??= ready(plan, signal).catch(error => {
-        file = null;
-        throw error;
-      });
+      file ??= hooks.assets
+        ? Promise.resolve(hooks.assets)
+        : ready(plan, signal).catch(error => {
+          file = null;
+          throw error;
+        });
       const assets = await file;
       if (token !== mine || signal.aborted) return;
       const heardRender = measure(plan, assets);

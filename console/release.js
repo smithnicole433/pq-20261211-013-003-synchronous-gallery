@@ -1,12 +1,14 @@
 import {query} from './api.js';
 import {action, block, formSubmit, h3, node, paragraph} from './nodes.js';
 import {slip} from './slip.js';
+import {airPanel} from './air.js';
 
 export async function gallery(host, detail, events) {
   const container = block({});
   const stage = block({class: 'card'}, paragraph('选择展次复听签发时的声音。'));
   const history = node('ul', {class: 'history'});
   let active;
+  const panel = airPanel(detail.id, {signal: events.signal, exhibitionKey: null});
   function proposal(work) {
     if (!events.issue) return;
     const form = node('form', {},
@@ -32,6 +34,9 @@ export async function gallery(host, detail, events) {
       const area = block({class: 'card'});
       slip(record, stage, area);
       transport(area, record.plan, detail.sources, {signal});
+      panel.setExhibition(key);
+      stage.append(panel.node);
+      panel.node.hidden = false;
     } catch (error) {
       if (!signal.aborted) stage.textContent = error.message;
     }
